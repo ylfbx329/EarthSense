@@ -1,0 +1,8 @@
+data:
+  satellite_type: [ "landsat", "modis", "sentinel_2" ]
+  landsat: "data/satellite/landsat"
+  modis: "data/satellite/modis"
+  sentinel_2: "data/satellite/sentinel_2"
+
+# 缩略图短边长度
+quicklook: 1024
