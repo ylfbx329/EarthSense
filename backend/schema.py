@@ -1,0 +1,79 @@
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, computed_field
+
+from backend.model import Format
+
+
+class ImageRead(BaseModel):
+    # ImageRead.model_validate(image_orm) 便于使用此方法创建对象
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    filename: str
+    format: Format
+    size: int
+    width: int
+    height: int
+    band_count: int
+    # band_names: Mapped[list[str]] 
+    data_type: str
+    nodata: int | None
+    crs: str | None
+    x_resolution: int | None
+    y_resolution: int | None
+    bounds: dict | None
+    create_time: datetime
+
+    layers: list['LayerRead']
+
+    # 计算字段
+    @computed_field
+    @property
+    def thumbnail_url(self) -> str:
+        return f"/image/{self.id}/thumbnail"
+
+
+class LayerCreate(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    image_id: str
+    name: str
+    order: int
+    visible: bool
+    bands: list[int]
+    stretch_type: str
+    stretch_range: int | None = None
+
+
+class LayerUpdate(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    image_id: str | None = None  # 不应被传递，仅用于从数据库中取值
+    name: str | None = None
+    order: int | None = None
+    visible: bool | None = None
+    bands: list[int] | None = None
+    stretch_type: str | None = None
+    stretch_range: int | None = None
+
+
+class LayerRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    image_id: str
+    config_hash: str
+    name: str
+    order: int
+    visible: bool
+    bands: list[int]
+    stretch_type: str
+    stretch_range: int | None = None
+
+    # 计算字段
+    @computed_field
+    @property
+    def thumbnail_url(self) -> str:
+        return f"/image/{self.image_id}/thumbnail"

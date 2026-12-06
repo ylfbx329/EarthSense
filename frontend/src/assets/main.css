@@ -1,0 +1,17 @@
+@import './base.css';
+
+html,
+body,
+#app {
+    height: 100vh;
+}
+
+body {
+    font: normal 400 14px/1.5 "Noto Sans SC", sans-serif;
+}
+
+h2 {
+    width: 100%;
+    margin-bottom: 10px;
+}
+

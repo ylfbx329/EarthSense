@@ -15,6 +15,12 @@ conda env update --file env.yaml --prune
 
 ## 数据库
 
+### PostgreSQL
+
+- 启动 `Start-Service postgresql-x64-18`
+- 停止 `Stop-Service postgresql-x64-18`
+- 重新启动 `Restart-Service postgresql-x64-18`
+
 ### alembic
 
 - 初始化 `alembic init alembic --template async`

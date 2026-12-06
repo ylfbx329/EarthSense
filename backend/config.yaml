@@ -1,0 +1,5 @@
+local_storage:
+  image: 'backend/local_storage/images'
+  thumbnail: 'backend/local_storage/thumbnails'
+  tile: 'backend/local_storage/tiles'
+db: 'backend/local_storage/earthsense.db'

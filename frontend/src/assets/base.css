@@ -1,0 +1,19 @@
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+}
+
+/* 消除 el-tree 自带样式 */
+.el-tree .el-tree-node__content {
+    height: auto;
+}
+
+/* 消除 el-tree 自带样式 */
+.el-tree-node__expand-icon {
+    display: none;
+}
