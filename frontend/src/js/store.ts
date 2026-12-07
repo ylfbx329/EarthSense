@@ -1,4 +1,4 @@
-import {ref} from "vue";
+import {ref, shallowRef} from "vue";
 import axios from "axios";
 import {ElMessage} from "element-plus";
 import type {Image} from "@/type.ts";
@@ -9,6 +9,8 @@ export const my_axios = axios.create({
 });
 
 export const images = ref<Image[]>([])
+
+export const map = shallowRef()
 
 export const latitude = ref()
 export const longitude = ref()

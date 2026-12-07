@@ -12,9 +12,13 @@ from sqlalchemy import select
 
 from backend.config import Config
 from backend.db import engine, SessionDep
+from backend.image import check_image, convert_to_tiff, create_image
 from backend.model import Base, Image, Layer
 from backend.schema import ImageRead, LayerCreate, LayerRead, LayerUpdate
-from backend.utils import create_image, check_image, check_layer, tile_num2bound, get_scale_params, get_obj_hash
+from backend.utils import check_layer, tile_num2bound, get_scale_params, get_obj_hash
+
+gdal.UseExceptions()
+gdal.AllRegister()
 
 
 @asynccontextmanager
@@ -51,10 +55,12 @@ def upload(session: SessionDep, file: UploadFile):
         with temp_file.open("wb") as f:
             shutil.copyfileobj(file.file, f)
         check_image(temp_file)
-        image = create_image(temp_file)
-        session.add(image)
-        shutil.move(temp_file, image.storage_path)
-    return image
+        image_paths = convert_to_tiff(temp_file)
+        for path in image_paths:
+            image = create_image(path)
+            session.add(image)
+            shutil.move(path, image.storage_path)
+        temp_file.unlink(missing_ok=True)
 
 
 @app.get("/images", response_model=list[ImageRead])
@@ -97,8 +103,7 @@ def create_layer(session: SessionDep, layer: LayerCreate):
     })
     image = session.get(Image, layer.image_id)
     with gdal.Open(image.storage_path) as ds:
-        # 设置 interleave="pixel" 返回 [H W C]
-        arr = ds.ReadAsArray(interleave="pixel")
+        arr = ds.ReadAsArray(band_list=layer.bands)
         scale_params = get_scale_params(arr, layer.stretch_type, layer.stretch_range, image.nodata)
     tile_path = Path(Config.args.local_storage.tile, config_hash)
     layer_orm = Layer(id=id, config_hash=config_hash, scale_params=scale_params, tile_path=str(tile_path), **layer.model_dump())
@@ -120,6 +125,7 @@ def delete_layer(session: SessionDep, layer_id: str):
 def get_layers(session: SessionDep):
     result = session.execute(select(Layer))
     layers = result.scalars().all()
+    layers = sorted(layers, key=lambda layer: layer.order)
     return layers
 
 
@@ -142,7 +148,7 @@ def update_layer(session: SessionDep, layer: LayerUpdate):
         image = session.get(Image, layer_orm.image_id)
         with gdal.Open(image.storage_path) as ds:
             # 设置 interleave="pixel" 返回 [H W C]
-            arr = ds.ReadAsArray(interleave="pixel")
+            arr = ds.ReadAsArray(band_list=layer.bands)
             scale_params = get_scale_params(arr, layer.stretch_type, layer.stretch_range, image.nodata)
 
         layer_orm.config_hash = config_hash
@@ -169,11 +175,13 @@ def get_tile(session: SessionDep, layer_id: str, z: int, x: int, y: int):
     tile_path.parent.mkdir(parents=True, exist_ok=True)
     # 获取原始图像、重投影、
     layer = session.get(Layer, layer_id)
-    image = session.get(Image, layer.image_id)
+    image = layer.image
     # 重投影
     bound = tile_num2bound(x, y, z)
+    band_list = layer.bands
     warp_option = gdal.WarpOptions(
         format="MEM",
+        srcBands=layer.bands,
         dstSRS="EPSG:3857",
         outputBounds=bound,
         width=256,
@@ -197,7 +205,7 @@ def get_tile(session: SessionDep, layer_id: str, z: int, x: int, y: int):
         scaleParams=[
             *layer.scale_params,
             [0, 255, 0, 255]
-        ] # 透明度波段不拉伸
+        ]  # 透明度波段不拉伸
     )
     # 在 GDAL 虚拟内存文件系统中创建 PNG
     gdal.Translate(
@@ -205,4 +213,6 @@ def get_tile(session: SessionDep, layer_id: str, z: int, x: int, y: int):
         ds,
         options=trans_option
     )
+    # 删除多余 xml 文件
+    Path(f"{tile_path}.aux.xml").unlink(missing_ok=True)
     return FileResponse(tile_path)

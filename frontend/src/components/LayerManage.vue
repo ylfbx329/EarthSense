@@ -7,10 +7,12 @@
           :data="layers"
           :props="props"
           draggable
+          node-key="id"
+          @node-drop="handleDrop"
       >
         <template #default="{ node, data }">
           <div class="node">
-            <el-button :icon="View" class="button" link size="large" @click="view(data)"/>
+            <el-button :icon="data.visible?View:Hide" class="button" link size="large" @click="view(data)"/>
             <el-image
                 :src="get_full_url(data.thumbnail_url)"
                 class="thumb"
@@ -20,7 +22,7 @@
             <el-text class="filename" truncated>{{ data.name }}</el-text>
             <el-button :icon="Setting" class="button" link size="large" type="info" @click="setting(data)"/>
             <el-button :icon="Delete" class="button" link size="large" type="danger" @click="remove(data.id)"/>
-            <el-button :icon="FullScreen" class="button" link size="large" type="primary" @click="fullScreen(data)"/>
+            <el-button :icon="FullScreen" class="button" link size="large" type="primary" @click="zoom_to(data)"/>
           </div>
         </template>
       </el-tree>
@@ -33,8 +35,8 @@
   </div>
 </template>
 <script setup>
-import {get_full_url, handleError, my_axios} from "@/js/store.ts"
-import {Delete, FullScreen, Setting, View} from "@element-plus/icons-vue";
+import {get_full_url, handleError, images, map, my_axios} from "@/js/store.ts"
+import {Delete, FullScreen, Hide, Setting, View} from "@element-plus/icons-vue";
 import {onMounted} from "vue";
 import {default_setting, get_layers, layer_settings, layers, update_setting} from "@/js/layer.ts";
 import {tool_tab} from "@/js/tool.js";
@@ -43,8 +45,16 @@ const props = {
   label: 'name',
 }
 
+async function handleDrop() {
+  layers.value.forEach((layer, index) => {
+    update_setting({
+      id: layer.id,
+      order: index,
+    })
+  })
+}
+
 async function view(layer) {
-  console.log(layer);
   await update_setting({
     id: layer.id,
     visible: !layer.visible,
@@ -53,7 +63,7 @@ async function view(layer) {
 
 function setting(layer) {
   tool_tab.value = "layer"
-  layer_settings.value = layer
+  layer_settings.value = {...layer}
 }
 
 async function remove(layer_id) {
@@ -66,9 +76,22 @@ async function remove(layer_id) {
   await get_layers();
 }
 
-function fullScreen(data) {
-
-
+async function zoom_to(layer) {
+  if (!layer.visible) {
+    await update_setting({
+      id: layer.id,
+      visible: true,
+    })
+  }
+  const [xmin, ymin, xmax, ymax] = images.value.find(image => image.id === layer.image_id).bounds
+  map.value.fitBounds([
+    [ymin, xmin],
+    [ymax, xmax]
+  ], {
+    padding: [30, 30],
+    animate: true,
+    duration: 0.5,
+  });
 }
 
 onMounted(async () => {

@@ -7,7 +7,7 @@
           <el-text>图层：{{ layer_settings.name }}</el-text>
           <el-form-item label="波段">
             <el-checkbox-group v-model="layer_settings.bands">
-              <el-checkbox v-for="i in layer_settings.band_count" :label="i" :value="i"/>
+              <el-checkbox v-for="i in images.find(image => image.id === layer_settings.image_id).band_count" :label="i" :value="i"/>
             </el-checkbox-group>
           </el-form-item>
           <el-form-item label="拉伸方式">
@@ -39,6 +39,7 @@
 <script setup>
 import {tool_tab} from "@/js/tool.js";
 import {default_setting, layer_settings, update_setting} from "@/js/layer.ts";
+import {images} from "@/js/store.ts";
 </script>
 
 <style scoped>

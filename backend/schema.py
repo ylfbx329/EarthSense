@@ -19,13 +19,11 @@ class ImageRead(BaseModel):
     # band_names: Mapped[list[str]] 
     data_type: str
     nodata: int | None
-    crs: str | None
-    x_resolution: int | None
-    y_resolution: int | None
-    bounds: dict | None
+    projection: str | None
+    x_resolution: float | None
+    y_resolution: float | None
+    bounds: list[float] | None
     create_time: datetime
-
-    layers: list['LayerRead']
 
     # 计算字段
     @computed_field
@@ -64,7 +62,7 @@ class LayerRead(BaseModel):
 
     id: str
     image_id: str
-    config_hash: str
+    config_hash: str # 仅用于 leaflet tile 链接缓存失效
     name: str
     order: int
     visible: bool
@@ -72,7 +70,7 @@ class LayerRead(BaseModel):
     stretch_type: str
     stretch_range: int | None = None
 
-    # 计算字段
+    # 计算字段，供缩略图展示
     @computed_field
     @property
     def thumbnail_url(self) -> str:

@@ -134,7 +134,6 @@ async function add_layer(image: Image) {
   layer_settings.value = {
     ...default_setting,
     image_id: image.id,
-    band_count: image.band_count,
     name: image.filename,
     bands: image.band_count < 3 ? [1] : [1, 2, 3],
   }

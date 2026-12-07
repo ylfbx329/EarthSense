@@ -1,7 +1,7 @@
 import enum
 from datetime import datetime
 
-from sqlalchemy import String, DateTime, func, Enum, Integer, JSON, ForeignKey, Boolean
+from sqlalchemy import String, DateTime, func, Enum, Integer, JSON, ForeignKey, Boolean, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -49,10 +49,10 @@ class Image(Base):
     # band_names: Mapped[list[str]] = mapped_column(List[])
     data_type: Mapped[str] = mapped_column(String(20))
     nodata: Mapped[int | None] = mapped_column(Integer)
-    crs: Mapped[str | None] = mapped_column(String(30))
-    x_resolution: Mapped[int | None] = mapped_column(Integer)
-    y_resolution: Mapped[int | None] = mapped_column(Integer)
-    bounds: Mapped[dict | None] = mapped_column(JSON)
+    projection: Mapped[str | None] = mapped_column(Text)
+    x_resolution: Mapped[float | None] = mapped_column(Integer)
+    y_resolution: Mapped[float | None] = mapped_column(Integer)
+    bounds: Mapped[list[float] | None] = mapped_column(JSON)
     storage_path: Mapped[str] = mapped_column(String(100))
     thumbnail_path: Mapped[str | None] = mapped_column(String(100))
 
