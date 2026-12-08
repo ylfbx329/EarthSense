@@ -1,6 +1,6 @@
 import {ref} from "vue";
 import {handleError, my_axios} from "@/js/store.ts";
-import type {Layer} from "@/type.ts";
+import type {Layer} from "@/js/type.ts";
 
 export const default_setting: Layer = {
     id: "",
@@ -17,9 +17,9 @@ export const default_setting: Layer = {
 export const layer_settings = ref<Layer>({...default_setting})
 export const layers = ref<Layer[]>([])
 
-export async function update_setting(setting: Layer) {
+export async function update_layer(setting: Layer) {
     try {
-        const response = await my_axios.put("/layer/setting", setting)
+        const response = await my_axios.put(`/layers/${setting.id}`, setting)
     } catch (error) {
         handleError(error)
     }

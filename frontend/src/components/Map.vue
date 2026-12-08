@@ -7,8 +7,9 @@
 <script setup>
 import {LayerGroup, LayersControl, LeafletMap, TileLayer} from 'leaflet'
 import {onBeforeUnmount, onMounted, useTemplateRef, watch} from 'vue'
-import {get_full_url, latitude, longitude, map, zoom} from "@/js/store.ts";
+import {get_full_url,} from "@/js/store.ts";
 import {layers} from "@/js/layer.ts";
+import {latitude, longitude, map, zoom} from "@/js/map.ts";
 
 const map_div = useTemplateRef('map-div')
 const imageLayers = new LayerGroup()
@@ -51,7 +52,7 @@ function render_layer() {
     const layer = layers.value[i]
     if (layer.visible === false)
       continue
-    const url = get_full_url(`/layer/${layer.id}/{z}/{x}/{y}.png?v=${layer.config_hash}`)
+    const url = get_full_url(`/layers/${layer.id}/{z}/{x}/{y}.png?v=${layer.config_hash}`)
     imageLayers.addLayer(new TileLayer(url))
   }
 }

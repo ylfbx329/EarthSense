@@ -16,7 +16,7 @@ class ImageRead(BaseModel):
     width: int
     height: int
     band_count: int
-    # band_names: Mapped[list[str]] 
+    band_names: list[str]
     data_type: str
     nodata: int | None
     projection: str | None
@@ -29,7 +29,7 @@ class ImageRead(BaseModel):
     @computed_field
     @property
     def thumbnail_url(self) -> str:
-        return f"/image/{self.id}/thumbnail"
+        return f"/images/{self.id}/thumbnail"
 
 
 class LayerCreate(BaseModel):
@@ -48,7 +48,6 @@ class LayerUpdate(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: str
-    image_id: str | None = None  # 不应被传递，仅用于从数据库中取值
     name: str | None = None
     order: int | None = None
     visible: bool | None = None
@@ -62,7 +61,7 @@ class LayerRead(BaseModel):
 
     id: str
     image_id: str
-    config_hash: str # 仅用于 leaflet tile 链接缓存失效
+    config_hash: str  # 仅用于 leaflet tile 链接缓存失效
     name: str
     order: int
     visible: bool
@@ -74,4 +73,14 @@ class LayerRead(BaseModel):
     @computed_field
     @property
     def thumbnail_url(self) -> str:
-        return f"/image/{self.image_id}/thumbnail"
+        return f"/images/{self.image_id}/thumbnail"
+
+
+class NDVICreate(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    red_image_id: str
+    nir_image_id: str
+    red: int
+    nir: int
+    filename: str

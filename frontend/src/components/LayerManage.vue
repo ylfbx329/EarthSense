@@ -35,11 +35,13 @@
   </div>
 </template>
 <script setup>
-import {get_full_url, handleError, images, map, my_axios} from "@/js/store.ts"
+import {get_full_url, handleError, my_axios} from "@/js/store.ts"
 import {Delete, FullScreen, Hide, Setting, View} from "@element-plus/icons-vue";
 import {onMounted} from "vue";
-import {default_setting, get_layers, layer_settings, layers, update_setting} from "@/js/layer.ts";
-import {tool_tab} from "@/js/tool.js";
+import {default_setting, get_layers, layer_settings, layers, update_layer} from "@/js/layer.ts";
+import {tool_tab} from "@/js/tool.ts";
+import {images} from "@/js/image.ts";
+import {map} from "@/js/map.ts";
 
 const props = {
   label: 'name',
@@ -47,7 +49,7 @@ const props = {
 
 async function handleDrop() {
   layers.value.forEach((layer, index) => {
-    update_setting({
+    update_layer({
       id: layer.id,
       order: index,
     })
@@ -55,7 +57,7 @@ async function handleDrop() {
 }
 
 async function view(layer) {
-  await update_setting({
+  await update_layer({
     id: layer.id,
     visible: !layer.visible,
   })
@@ -69,7 +71,7 @@ function setting(layer) {
 async function remove(layer_id) {
   layer_settings.value = {...default_setting}
   try {
-    const response = await my_axios.delete("/layer/delete/" + layer_id);
+    const response = await my_axios.delete("/layers/" + layer_id);
   } catch (error) {
     handleError(error);
   }
@@ -78,7 +80,7 @@ async function remove(layer_id) {
 
 async function zoom_to(layer) {
   if (!layer.visible) {
-    await update_setting({
+    await update_layer({
       id: layer.id,
       visible: true,
     })

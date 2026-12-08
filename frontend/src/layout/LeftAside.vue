@@ -6,7 +6,7 @@
   </div>
 </template>
 
-<script setup>
+<script lang="ts" setup>
 import DataManage from "@/components/DataManage.vue"
 import LayerManage from "@/components/LayerManage.vue"
 </script>

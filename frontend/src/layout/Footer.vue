@@ -6,8 +6,8 @@
   </div>
 </template>
 
-<script setup>
-import {latitude, longitude, zoom} from "@/js/store.ts";
+<script lang="ts" setup>
+import {latitude, longitude, zoom} from "@/js/map";
 </script>
 
 <style scoped>

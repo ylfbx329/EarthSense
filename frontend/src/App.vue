@@ -2,8 +2,8 @@
   <Layout/>
 </template>
 
-<script setup>
-import Layout from "@/components/Layout.vue";
+<script lang="ts" setup>
+import Layout from "@/layout/Layout.vue";
 </script>
 
 <style scoped></style>

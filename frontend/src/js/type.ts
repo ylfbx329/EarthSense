@@ -5,8 +5,10 @@ export interface Image {
     width: number;
     height: number;
     band_count: number;
+    band_names: string[];
     bounds: number[];
     thumbnail_url: string;
+    create_time: Date;
 }
 
 export interface Layer {

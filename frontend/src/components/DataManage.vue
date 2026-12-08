@@ -34,7 +34,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button type="primary" @click="dialogVisible = false; get_images();">确定</el-button>
+          <el-button type="primary" @click="dialogVisible = false; get_image_list();">确定</el-button>
         </div>
       </template>
     </el-dialog>
@@ -85,17 +85,18 @@
 <script lang="ts" setup>
 import {Upload, UploadFilled} from "@element-plus/icons-vue";
 import {computed, onMounted, ref} from "vue";
-import {get_full_url, handleError, images, my_axios} from "@/js/store.ts";
+import {get_full_url, handleError, my_axios} from "@/js/store.ts";
 import {default_setting, get_layers, layer_settings} from "@/js/layer.ts";
 import {tool_tab} from "@/js/tool.js";
-import type {Image} from "@/type.ts";
+import type {Image} from "@/js/type.ts";
+import {get_image_list, images} from "@/js/image.ts";
 
 // 上传弹窗显隐
 const dialogVisible = ref(false);
 
 // 上传器设置
 const accept = ".tif,.hdf,.jp2";
-const action = get_full_url("/upload");
+const action = get_full_url("/images");
 
 // 搜索
 const form = ref({
@@ -107,16 +108,6 @@ let src_list = computed(() => {
       image => get_full_url(image.thumbnail_url)
   )
 })
-
-async function get_images() {
-  try {
-    const response = await my_axios.get("/images");
-    images.value = response.data;
-    // console.log(images.value);
-  } catch (error) {
-    handleError(error);
-  }
-}
 
 function convert_size(size: number) {
   const unit = ["B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
@@ -138,7 +129,7 @@ async function add_layer(image: Image) {
     bands: image.band_count < 3 ? [1] : [1, 2, 3],
   }
   try {
-    const response = await my_axios.post("/layer/create", layer_settings.value)
+    const response = await my_axios.post("/layers", layer_settings.value)
     layer_settings.value.id = response.data // 补全设置，便于立刻更新设置
   } catch (error) {
     handleError(error)
@@ -148,15 +139,16 @@ async function add_layer(image: Image) {
 
 async function delete_image(image_id: string) {
   try {
-    const response = await my_axios.delete("/image/delete/" + image_id);
+    const response = await my_axios.delete(`/images/${image_id}`);
   } catch (error) {
     handleError(error);
   }
-  await get_images();
+  await get_image_list();
+  await get_layers();
 }
 
 onMounted(async () => {
-  await get_images();
+  await get_image_list();
 })
 </script>
 

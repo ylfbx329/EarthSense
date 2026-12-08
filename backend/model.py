@@ -1,7 +1,7 @@
 import enum
 from datetime import datetime
 
-from sqlalchemy import String, DateTime, func, Enum, Integer, JSON, ForeignKey, Boolean, Text
+from sqlalchemy import String, DateTime, func, Enum, Integer, JSON, ForeignKey, Boolean, Text, Float
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -46,17 +46,25 @@ class Image(Base):
     width: Mapped[int] = mapped_column(Integer)
     height: Mapped[int] = mapped_column(Integer)
     band_count: Mapped[int] = mapped_column(Integer)
-    # band_names: Mapped[list[str]] = mapped_column(List[])
+    band_names: Mapped[list[str]] = mapped_column(JSON)
     data_type: Mapped[str] = mapped_column(String(20))
-    nodata: Mapped[int | None] = mapped_column(Integer)
+    nodata: Mapped[float | None] = mapped_column(Float)
     projection: Mapped[str | None] = mapped_column(Text)
-    x_resolution: Mapped[float | None] = mapped_column(Integer)
-    y_resolution: Mapped[float | None] = mapped_column(Integer)
+    x_resolution: Mapped[float | None] = mapped_column(Float)
+    y_resolution: Mapped[float | None] = mapped_column(Float)
     bounds: Mapped[list[float] | None] = mapped_column(JSON)
-    storage_path: Mapped[str] = mapped_column(String(100))
-    thumbnail_path: Mapped[str | None] = mapped_column(String(100))
+    storage_path: Mapped[str] = mapped_column(String(300))
+    thumbnail_path: Mapped[str] = mapped_column(String(300))
 
-    layers: Mapped[list["Layer"] | None] = relationship(back_populates="image")
+    layers: Mapped[list["Layer"]] = relationship(
+        back_populates="image",
+        cascade="all, delete-orphan",
+    )
+    ndvi: Mapped["NDVI"] = relationship(
+        back_populates="image",
+        foreign_keys=lambda: [NDVI.image_id],
+        cascade="all, delete-orphan",
+    )
 
 
 class Layer(Base):
@@ -77,3 +85,19 @@ class Layer(Base):
     tile_path: Mapped[str] = mapped_column(String(100))
 
     image: Mapped["Image"] = relationship(back_populates="layers")
+
+
+class NDVI(Base):
+    __tablename__ = "ndvi"
+
+    # uuid
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    # 真正的结果存在 image 表中，id 为 image_id
+    image_id: Mapped[str] = mapped_column(ForeignKey("image.id"))
+    red: Mapped[int] = mapped_column(Integer)
+    nir: Mapped[int] = mapped_column(Integer)
+
+    red_image_id = mapped_column(ForeignKey("image.id"))  # 外键可自动推断类型，无需注释
+    nir_image_id = mapped_column(ForeignKey("image.id"))
+
+    image: Mapped["Image"] = relationship(back_populates="ndvi", foreign_keys=[image_id])

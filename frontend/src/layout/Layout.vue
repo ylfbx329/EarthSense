@@ -9,7 +9,7 @@
           <LeftAside/>
         </el-aside>
         <el-main class="main">
-          <Main/>
+          <Map/>
         </el-main>
         <el-aside class="aside">
           <RightAside/>
@@ -22,12 +22,12 @@
   </div>
 </template>
 
-<script setup>
-import Header from "@/components/Header.vue";
-import Footer from "@/components/Footer.vue";
-import LeftAside from "@/components/LeftAside.vue";
-import Main from "@/components/Main.vue";
-import RightAside from "@/components/RightAside.vue";
+<script lang="ts" setup>
+import Header from "@/layout/Header.vue";
+import LeftAside from "@/layout/LeftAside.vue";
+import Map from "@/components/Map.vue";
+import RightAside from "@/layout/RightAside.vue";
+import Footer from "@/layout/Footer.vue";
 </script>
 
 <style scoped>

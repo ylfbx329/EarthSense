@@ -1,12 +1,10 @@
-<script lang="ts" setup>
-
-</script>
-
 <template>
   <div id="header">
     <a href="/"><h1 class="title">EarthSense</h1></a>
   </div>
 </template>
+
+<script lang="ts" setup></script>
 
 <style scoped>
 .title {

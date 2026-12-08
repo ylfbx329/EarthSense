@@ -10,7 +10,7 @@ from backend.utils import get_scale_params
 
 
 def check_image(image_path: Path):
-    # 检查本地是否存在
+    # 检查本地是否存在相同影像文件
     with image_path.open("rb") as f:
         id = hashlib.file_digest(f, "sha256").hexdigest()
     storage_path = Path(Config.args.local_storage.image, f"{id}{image_path.suffix.lower()}")
@@ -83,11 +83,19 @@ def create_image(image_path):
         else:
             x_resolution, y_resolution = None, None
             bounds = None
+
+        band_names = [
+            ds.GetRasterBand(i).GetDescription() or f"Band {i}"
+            for i in range(1, ds.RasterCount + 1)
+        ]
+
         create_thumbnail(ds, thumbnail_path)
-    image = Image(id=id, filename=filename, format=format, size=size,
-                  width=width, height=height, band_count=band_count, data_type=data_type, nodata=nodata,
-                  projection=projection, x_resolution=x_resolution, y_resolution=y_resolution, bounds=bounds,
-                  storage_path=str(storage_path), thumbnail_path=str(thumbnail_path))
+    image = Image(
+        id=id, filename=filename, format=format, size=size,
+        width=width, height=height, band_count=band_count, band_names=band_names, data_type=data_type, nodata=nodata,
+        projection=projection, x_resolution=x_resolution, y_resolution=y_resolution, bounds=bounds,
+        storage_path=str(storage_path), thumbnail_path=str(thumbnail_path),
+    )
     return image
 
 
@@ -107,7 +115,7 @@ def create_thumbnail(ds: gdal.Dataset, thumbnail_path):
         bandList=band_list,
         resampleAlg="average",
         outputType=gdal.GDT_Byte,
-        scaleParams=scale_params
+        scaleParams=scale_params,
     )
     gdal.Translate(thumbnail_path, ds, options=options)
 

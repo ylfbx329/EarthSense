@@ -73,9 +73,8 @@ class Config:
         整齐打印 Config.args 为日志
         """
         # 将 Path 对象转为字符串，避免打印多余内容
-        args_str = pprint.pformat({key: str(value) if isinstance(value, Path) else value
-                                   for key, value in cls.args.to_dict().items()})
+        args_str = pprint.pformat(
+            {key: str(value) if isinstance(value, Path) else value
+                for key, value in cls.args.to_dict().items()},
+        )
         logging.info(args_str)
-
-
-Config.read_cfg(Path(__file__).parent / "config.yaml")
