@@ -12,7 +12,7 @@
       >
         <template #default="{ node, data }">
           <div class="node">
-            <el-button :icon="data.visible?View:Hide" class="button" link size="large" @click="view(data)"/>
+            <el-button :icon="data.visible?View:Hide" class="button" link size="large" @click="change_visibility(data)"/>
             <el-image
                 :src="get_full_url(data.thumbnail_url)"
                 class="thumb"
@@ -31,11 +31,10 @@
       <p>暂无遥感数据</p>
       <p>请先上传 GeoTIFF 文件</p>
     </el-empty>
-
   </div>
 </template>
 <script setup>
-import {get_full_url, handleError, my_axios} from "@/js/store.ts"
+import {get_full_url, my_axios} from "@/js/store.ts"
 import {Delete, FullScreen, Hide, Setting, View} from "@element-plus/icons-vue";
 import {onMounted} from "vue";
 import {default_setting, get_layers, layer_settings, layers, update_layer} from "@/js/layer.ts";
@@ -56,7 +55,7 @@ async function handleDrop() {
   })
 }
 
-async function view(layer) {
+async function change_visibility(layer) {
   await update_layer({
     id: layer.id,
     visible: !layer.visible,
@@ -70,11 +69,7 @@ function setting(layer) {
 
 async function remove(layer_id) {
   layer_settings.value = {...default_setting}
-  try {
-    const response = await my_axios.delete("/layers/" + layer_id);
-  } catch (error) {
-    handleError(error);
-  }
+  await my_axios.delete(`/layers/${layer_id}`);
   await get_layers();
 }
 

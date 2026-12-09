@@ -55,8 +55,11 @@ def delete_image(session: SessionDep, image: ImageDep):
 
 
 @image_router.get("", response_model=list[ImageRead])
-def get_image_list(session: SessionDep):
-    result = session.execute(select(Image))
+def get_image_list(session: SessionDep, search_name: str | None = None):
+    if search_name:
+        result = session.execute(select(Image).where(Image.filename.like(f"%{search_name}%")))
+    else:
+        result = session.execute(select(Image))
     images = result.scalars().all()
     return images
 

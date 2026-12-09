@@ -19,7 +19,7 @@ def create_ndvi_image(setting: NDVICreate, red_image: Image, nir_image: Image):
         nir_band = nir_ds.GetRasterBand(setting.nir)
         red_arr = red_band.ReadAsArray().astype(float)
         nir_arr = nir_band.ReadAsArray().astype(float)
-        nodata = [red_image.nodata, red_image.nodata]
+        nodata = [red_image.nodata, nir_image.nodata]
         ndvi = compute_ndvi(red_arr, nir_arr, nodata)
         with tempfile.TemporaryDirectory() as temp_dir:
             width = red_ds.RasterXSize

@@ -6,8 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from osgeo import gdal
 
 from backend.config import Config
-from backend.db import engine
-from backend.model import Base
+from backend.db import init_db, close_db
 from backend.routers.image import image_router
 from backend.routers.layer import layer_router
 from backend.routers.tool import tool_router
@@ -23,12 +22,10 @@ async def lifespan(app: FastAPI):
     # 创建本地存储目录
     for (key, path) in Config.args.local_storage.to_dict().items():
         Path(path).mkdir(parents=True, exist_ok=True)
-    Path(Config.args.db).touch(exist_ok=True)
-    # 在数据库中创建表
-    Base.metadata.create_all(engine)
+    init_db()
     yield
     # 结束时运行
-    pass
+    close_db()
 
 
 app = FastAPI(lifespan=lifespan)

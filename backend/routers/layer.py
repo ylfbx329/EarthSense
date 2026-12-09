@@ -53,7 +53,11 @@ def update_layer(session: SessionDep, layer_orm: LayerDep, layer: LayerUpdate):
         check_layer(layer, layer_orm)
         image = get_image(session, layer_orm.image_id)
         new_layer_orm = make_layer(layer, image)
-        layer = LayerUpdate.model_validate(new_layer_orm)
+        # 关键更新
+        # 这里不能转回 LayerUpdate，因为这三个字段没定义
+        layer_orm.config_hash = new_layer_orm.config_hash
+        layer_orm.scale_params = new_layer_orm.scale_params
+        layer_orm.tile_path = new_layer_orm.tile_path
     for key, value in layer.model_dump(exclude_unset=True).items():
         setattr(layer_orm, key, value)
 

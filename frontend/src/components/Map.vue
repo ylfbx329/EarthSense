@@ -18,7 +18,7 @@ let layerControl = undefined
 function initMap() {
   map.value = new LeafletMap(map_div.value, {
     // center: [39.907, 116.391], // 北京
-    center: [45.71, 126.63],
+    center: [45.71, 126.63], // 成栋
     zoom: 7
   })
   // 添加底图

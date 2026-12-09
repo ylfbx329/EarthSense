@@ -17,5 +17,5 @@ def ndvi(session: SessionDep, setting: NDVICreate):
     nir_image = get_image(session, setting.nir_image_id)
     image = create_ndvi_image(setting, red_image, nir_image)
     session.add(image)
-    ndvi = NDVI(id=str(uuid.uuid4()), image_id=image.id, red=setting.red, nir=setting.nir, red_image_id=red_image.id, nir_image_id=red_image.id)
+    ndvi = NDVI(id=str(uuid.uuid4()), image_id=image.id, red=setting.red, nir=setting.nir, red_image_id=red_image.id, nir_image_id=nir_image.id)
     session.add(ndvi)

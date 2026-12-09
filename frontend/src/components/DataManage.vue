@@ -14,8 +14,8 @@
     >
       <el-upload
           :accept
-          :action
-          :on-error="handleError"
+          :http-request="upload"
+          action="/images"
           drag
           multiple
       >
@@ -40,15 +40,15 @@
     </el-dialog>
 
     <!-- 搜索 -->
-    <el-form :model="form" class="search" label-width="auto">
-      <el-form-item class="input">
-        <el-input v-model="form.name" placeholder="搜索数据"/>
+    <el-form class="search" label-width="auto">
+      <el-form-item>
+        <el-input v-model="search_name" clearable placeholder="搜索影像名称"/>
       </el-form-item>
     </el-form>
 
     <!--  数据列表  -->
-    <el-scrollbar v-if="images.length > 0" class="scrollbar" mask>
-      <el-card v-for="(image, index) in images" body-class="card-body" class="card" shadow="hover">
+    <el-scrollbar v-if="show_images.length > 0" class="scrollbar" mask>
+      <el-card v-for="(image, index) in show_images" body-class="card-body" class="card" shadow="hover">
         <div class="body">
           <el-image
               :initial-index="index"
@@ -85,30 +85,54 @@
 <script lang="ts" setup>
 import {Upload, UploadFilled} from "@element-plus/icons-vue";
 import {computed, onMounted, ref} from "vue";
-import {get_full_url, handleError, my_axios} from "@/js/store.ts";
+import {get_full_url, my_axios} from "@/js/store.ts";
 import {default_setting, get_layers, layer_settings} from "@/js/layer.ts";
 import {tool_tab} from "@/js/tool.js";
 import type {Image} from "@/js/type.ts";
 import {get_image_list, images} from "@/js/image.ts";
+import {type UploadRequestOptions} from "element-plus";
 
+// 上传影像
 // 上传弹窗显隐
 const dialogVisible = ref(false);
-
-// 上传器设置
+// 上传器接收文件类型
 const accept = ".tif,.hdf,.jp2";
-const action = get_full_url("/images");
+
+// 自实现上传函数，代替 el-plus 的自动上传，便于统一错误处理
+async function upload(option: UploadRequestOptions) {
+  const formData = new FormData();
+  formData.append(option.filename, option.file, option.file.name)
+  const response = await my_axios.postForm(option.action, formData, {
+    onUploadProgress: (progressEvent) => {
+      const evt = progressEvent.event
+      evt.percent = (progressEvent.progress ?? 0) * 100
+      option.onProgress(evt)
+    },
+  });
+  return response.data
+}
 
 // 搜索
-const form = ref({
-  name: '',
+// 仅在前端筛选，不发请求
+const search_name = ref("")
+const show_images = computed(() => {
+  const keyword = search_name.value.trim().toLowerCase()
+  if (keyword)
+    return images.value.filter(
+        image => image.filename.toLowerCase().includes(keyword)
+    )
+  else
+    return images.value
 })
 
+// 缩略图放大
 let src_list = computed(() => {
-  return images.value.map(
+  return show_images.value.map(
       image => get_full_url(image.thumbnail_url)
   )
 })
 
+// 文件大小转换单位
 function convert_size(size: number) {
   const unit = ["B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
   let num = 0;
@@ -128,21 +152,14 @@ async function add_layer(image: Image) {
     name: image.filename,
     bands: image.band_count < 3 ? [1] : [1, 2, 3],
   }
-  try {
-    const response = await my_axios.post("/layers", layer_settings.value)
-    layer_settings.value.id = response.data // 补全设置，便于立刻更新设置
-  } catch (error) {
-    handleError(error)
-  }
+  const response = await my_axios.post("/layers", layer_settings.value)
+  layer_settings.value.id = response.data // 补全设置，便于立刻更新设置
   await get_layers();
 }
 
 async function delete_image(image_id: string) {
-  try {
-    const response = await my_axios.delete(`/images/${image_id}`);
-  } catch (error) {
-    handleError(error);
-  }
+  await my_axios.delete(`/images/${image_id}`);
+  layer_settings.value = {...default_setting}
   await get_image_list();
   await get_layers();
 }
@@ -162,10 +179,6 @@ onMounted(async () => {
 .upload {
   width: 100%;
   margin-bottom: 10px;
-}
-
-.search .input {
-  margin-bottom: 5px;
 }
 
 .scrollbar {

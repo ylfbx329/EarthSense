@@ -8,7 +8,7 @@
           <el-text>图层：{{ layer_settings.name }}</el-text>
           <el-form-item label="波段">
             <el-checkbox-group v-model="layer_settings.bands">
-              <el-checkbox v-for="(band_name, index) in images.find(image => image.id === layer_settings.image_id).band_names" :label="band_name" :value="index + 1"/>
+              <el-checkbox v-for="(band_name, index) in images.find(image => image.id === layer_settings.image_id)?.band_names" :label="band_name" :value="index + 1"/>
             </el-checkbox-group>
           </el-form-item>
           <el-form-item label="拉伸方式">
@@ -71,13 +71,13 @@
   </div>
 </template>
 
-<script setup>
+<script lang="ts" setup>
 import {tool_tab} from "@/js/tool.ts";
 import {default_setting, layer_settings, update_layer} from "@/js/layer.ts";
 import {my_axios} from "@/js/store.ts";
-import {handleError, ref} from "vue";
-import {ndvi_data} from "@/js/ndvi.ts";
+import {computed, ref} from "vue";
 import {get_image_list, images} from "@/js/image.ts";
+import type {Image} from "@/js/type.ts";
 
 const ndvi_props = {
   expandTrigger: "hover",
@@ -91,9 +91,20 @@ const default_ndvi_setting = {
   filename: "ndvi_" + Date.now()
 }
 
+const ndvi_data = computed(() => {
+  return images.value.map((image: Image) => ({
+    name: image.filename,
+    value: image.id,
+    band_name: image.band_names.map((name, index) => ({
+      name: name,
+      value: index
+    }))
+  }))
+})
+
 const ndvi_setting = ref({...default_ndvi_setting})
 
-async function create_ndvi(setting) {
+async function create_ndvi(setting: any) {
   const data = {
     red_image_id: setting.red[0],
     nir_image_id: setting.nir[0],
@@ -101,11 +112,7 @@ async function create_ndvi(setting) {
     nir: setting.nir[1] + 1,
     filename: setting.filename + ".tif",
   }
-  try {
-    const response = await my_axios.post("/tool/ndvi", data)
-  } catch (error) {
-    handleError(error)
-  }
+  await my_axios.post("/tool/ndvi", data)
   await get_image_list();
 }
 </script>

@@ -25,7 +25,10 @@ def check_layer(layer: LayerUpdate, layer_orm: Layer):
 
 
 def make_layer(layer: LayerCreate | LayerUpdate, image: Image):
-    id = str(uuid.uuid4())
+    # 创建时 id 随机生成，更新时 id 来自 layer
+    layer_dict = layer.model_dump()
+    if isinstance(layer, LayerCreate):
+        layer_dict["id"] = str(uuid.uuid4())
     config_hash = get_obj_hash(
         layer, include={
             "image_id",
@@ -38,7 +41,7 @@ def make_layer(layer: LayerCreate | LayerUpdate, image: Image):
         arr = ds.ReadAsArray(band_list=layer.bands)
         scale_params = get_scale_params(arr, layer.stretch_type, layer.stretch_range, image.nodata)
     tile_path = Path(Config.args.local_storage.tile, config_hash)
-    layer_orm = Layer(id=id, config_hash=config_hash, scale_params=scale_params, tile_path=str(tile_path), **layer.model_dump())
+    layer_orm = Layer(config_hash=config_hash, scale_params=scale_params, tile_path=str(tile_path), **layer_dict)
     return layer_orm
 
 

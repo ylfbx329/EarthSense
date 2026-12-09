@@ -6,12 +6,16 @@ export const my_axios = axios.create({
     timeout: 10000,
 });
 
+// 响应拦截器
+my_axios.interceptors.response.use(
+    // 成功
+    response => response,
+    // 失败
+    error => {
+        ElMessage.error(error.response.data?.detail)
+        return Promise.reject(error);
+    }
+);
 
 // 获取完整 url
 export const get_full_url = (path: string) => my_axios.getUri({url: path})
-
-// 后端错误信息显示
-export const handleError = (error: any) => {
-    let data = error.response?.data ?? JSON.parse(error.message)
-    ElMessage.error(data?.detail ?? error.message)
-}
