@@ -7,7 +7,7 @@
 <script setup>
 import {LayerGroup, LayersControl, LeafletMap, TileLayer} from 'leaflet'
 import {onBeforeUnmount, onMounted, useTemplateRef, watch} from 'vue'
-import {get_full_url,} from "@/js/store.ts";
+import {my_axios,} from "@/js/store.ts";
 import {layers} from "@/js/layer.ts";
 import {latitude, longitude, map, zoom} from "@/js/map.ts";
 
@@ -52,7 +52,12 @@ function render_layer() {
     const layer = layers.value[i]
     if (layer.visible === false)
       continue
-    const url = get_full_url(`/layers/${layer.id}/{z}/{x}/{y}.png?v=${layer.config_hash}`)
+    const url = my_axios.getUri({
+      url: `/layers/${layer.id}/{z}/{x}/{y}.png`,
+      params: {
+        v: layer.config_hash
+      }
+    })
     imageLayers.addLayer(new TileLayer(url))
   }
 }

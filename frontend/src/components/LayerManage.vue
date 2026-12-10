@@ -14,7 +14,7 @@
           <div class="node">
             <el-button :icon="data.visible?View:Hide" class="button" link size="large" @click="change_visibility(data)"/>
             <el-image
-                :src="get_full_url(data.thumbnail_url)"
+                :src="my_axios.getUri({url: data.thumbnail_url})"
                 class="thumb"
                 fit="contain"
                 loading="lazy"
@@ -34,7 +34,7 @@
   </div>
 </template>
 <script setup>
-import {get_full_url, my_axios} from "@/js/store.ts"
+import {my_axios} from "@/js/store.ts"
 import {Delete, FullScreen, Hide, Setting, View} from "@element-plus/icons-vue";
 import {onMounted} from "vue";
 import {default_setting, get_layers, layer_settings, layers, update_layer} from "@/js/layer.ts";

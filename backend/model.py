@@ -13,9 +13,9 @@ class Base(DeclarativeBase):
 
 
 class Format(enum.StrEnum):
-    GeoTIFF = "geotiff"
-    HDF = "hdf"
-    JP2 = "jp2"
+    GeoTIFF = "GeoTIFF"
+    HDF = "HDF"
+    JP2 = "JP2"
 
     @classmethod
     def _missing_(cls, value: str):

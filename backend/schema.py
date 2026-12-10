@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, computed_field
+from pydantic import BaseModel, ConfigDict, computed_field, field_serializer
 
 from backend.model import Format
 
@@ -30,6 +30,41 @@ class ImageRead(BaseModel):
     @property
     def thumbnail_url(self) -> str:
         return f"/images/{self.id}/thumbnail"
+
+
+class ImageDetail(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    filename: str
+    format: Format
+    size: int
+    width: int
+    height: int
+    band_count: int
+    band_names: list[str]
+    data_type: str
+    nodata: int
+    x_resolution: float
+    y_resolution: float
+    bounds: list[float]
+    create_time: datetime
+
+    # 计算字段
+    @computed_field
+    @property
+    def thumbnail_url(self) -> str:
+        return f"/images/{self.id}/thumbnail"
+
+    @field_serializer("x_resolution", "y_resolution", "bounds")
+    def serialize_bounds(self, value: float | list[float]):
+        if isinstance(value, list):
+            return f"[{', '.join(f'{v:.2f}' for v in value)}]"
+        return f"{value:.2f}"
+
+    @field_serializer("create_time")
+    def serialize_time(self, value: datetime):
+        return value.strftime("%Y-%m-%d %H:%M:%S")
 
 
 class LayerCreate(BaseModel):

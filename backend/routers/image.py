@@ -9,17 +9,19 @@ from sqlalchemy import select
 
 from backend.db import SessionDep
 from backend.model import Image
-from backend.schema import ImageRead
+from backend.schema import ImageRead, ImageDetail
 from backend.services.image import check_image, convert_to_tiff, create_image
 
 image_router = APIRouter(prefix="/images", tags=["images"])
 
 
 @image_router.get("/{image_id}", response_model=ImageRead)
-def get_image(session: SessionDep, image_id: str):
+def get_image(session: SessionDep, image_id: str, download: bool = False):
     image = session.get(Image, image_id)
     if image is None:
         raise HTTPException(status_code=404, detail="未找到图像")
+    if download:
+        return FileResponse(image.storage_path, filename=image.filename)
     return image
 
 
@@ -55,13 +57,15 @@ def delete_image(session: SessionDep, image: ImageDep):
 
 
 @image_router.get("", response_model=list[ImageRead])
-def get_image_list(session: SessionDep, search_name: str | None = None):
-    if search_name:
-        result = session.execute(select(Image).where(Image.filename.like(f"%{search_name}%")))
-    else:
-        result = session.execute(select(Image))
+def get_image_list(session: SessionDep):
+    result = session.execute(select(Image))
     images = result.scalars().all()
     return images
+
+
+@image_router.get("/detail/{image_id}", response_model=ImageDetail)
+def get_image_detail(image: ImageDep):
+    return image
 
 
 @image_router.get("/{image_id}/thumbnail/")

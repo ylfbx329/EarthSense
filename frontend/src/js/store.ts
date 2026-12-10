@@ -16,6 +16,3 @@ my_axios.interceptors.response.use(
         return Promise.reject(error);
     }
 );
-
-// 获取完整 url
-export const get_full_url = (path: string) => my_axios.getUri({url: path})
